@@ -24,6 +24,6 @@ The app expects the existing local setup:
 - FFmpeg installed, for example with `brew install ffmpeg`
 - Model: `mlx-community/whisper-large-v3-turbo` (downloaded by mlx-whisper as needed)
 
-The app calls Python with Foundation `Process` and separate arguments. It supplies a standard Homebrew and system `PATH` so a Finder-launched app can find `ffmpeg` and `ffprobe` without loading a shell profile. If the default interpreter or script path is unavailable, use the Locate buttons in the app. The output folder is selected with the native folder picker and remembered between launches.
+The app calls Python with Foundation `Process` and separate arguments. It prepends the selected interpreter's `bin` directory and standard Homebrew and system locations to `PATH`, so the engine can find `mlx_whisper`, `ffmpeg`, and `ffprobe` when launched from Finder without loading a shell profile. Select the Python interpreter from the environment where `mlx-whisper` is installed (usually `~/whisper-env/bin/python`). If the default interpreter or script path is unavailable, use the Locate buttons in the app. The output folder is selected with the native folder picker and remembered between launches.
 
 The long-form script segments and merges recordings in 20-minute chunks. Drop an `.m4a` or choose **Browse…**, choose an output folder, then click **Transcribe**. Existing transcripts are preserved; repeat exports receive names such as `Interview (2).txt`.

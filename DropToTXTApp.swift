@@ -158,6 +158,12 @@ struct ContentView: View {
         guard let audioURL else { return }
         guard FileManager.default.isReadableFile(atPath: audioURL.path) else { errorMessage = "This recording cannot be read. Check its permissions or choose another M4A file."; return }
         guard validDependencies else { errorMessage = "Python or the long-form transcription script is missing. Use the Locate buttons to select them."; return }
+        let pythonBin = URL(fileURLWithPath: pythonPath).deletingLastPathComponent().path
+        let mlxWhisperPath = URL(fileURLWithPath: pythonBin).appendingPathComponent("mlx_whisper").path
+        guard FileManager.default.isExecutableFile(atPath: mlxWhisperPath) else {
+            errorMessage = "The mlx_whisper command was not found beside the selected Python interpreter:\n\n\(mlxWhisperPath)\n\nChoose the Python interpreter from the environment where mlx-whisper is installed, usually ~/whisper-env/bin/python."
+            return
+        }
         let output = URL(fileURLWithPath: outputFolder, isDirectory: true)
         let scoped = output.startAccessingSecurityScopedResource()
         guard FileManager.default.isWritableFile(atPath: output.path) else {
@@ -176,7 +182,6 @@ struct ContentView: View {
         task.arguments = [scriptPath, audioURL.path, "--model", "mlx-community/whisper-large-v3-turbo", "--output-dir", staging.path, "--output-format", "txt"]
         task.currentDirectoryURL = URL(fileURLWithPath: scriptPath).deletingLastPathComponent()
         var env = ProcessInfo.processInfo.environment
-        let pythonBin = URL(fileURLWithPath: pythonPath).deletingLastPathComponent().path
         env["PATH"] = "\(pythonBin):/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         env["PYTHONUNBUFFERED"] = "1"; task.environment = env
         let pipe = Pipe(); task.standardOutput = pipe; task.standardError = pipe
